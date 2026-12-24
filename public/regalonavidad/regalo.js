@@ -2,7 +2,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var escena = $('escena'), portada = $('portada'), caja = $('caja'), tapa = $('tapa'), fx = $('fx'), luz = $('luz'),
-    rayos = $('rayos'), tarjeta = $('tarjeta'), boton = $('abrir');
+    rayos = $('rayos'), tarjeta = $('tarjeta'), dorso = $('dorso'), boton = $('abrir');
   var calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var abierto = false;
 
@@ -33,7 +33,7 @@
   function terminar() {
     fx.style.clipPath = 'none';
     fx.classList.add('abierta');
-    portada.style.visibility = tapa.style.visibility = 'hidden';
+    portada.style.visibility = tapa.style.visibility = dorso.style.visibility = 'hidden';
     tarjeta.focus({ preventScroll: true });
   }
 
@@ -133,18 +133,33 @@
     });
   }
 
-  // Estallido desde la boca de la caja, en coordenadas de pantalla
-  function estallar(n, fuerza) {
-    var ox = R.ex + px(420), oy = py(230), k = Math.min(R.H, 1000) / 844;
+  // Estallido desde un punto de la escena; con vuelta = true sale en todas direcciones
+  function estallar(n, fuerza, x, y, vuelta) {
+    var k = Math.min(R.H, 1000) / 844;
     for (var i = 0; i < n; i++) {
-      var ang = -Math.PI / 2 + azar(-1, 1) * azar(.1, 1.15), v = azar(180, 900) * fuerza * k, q = Math.random();
+      var ang = vuelta ? azar(0, TAU) : -Math.PI / 2 + azar(-1, 1) * azar(.1, 1.15), v = azar(180, 900) * fuerza * k, q = Math.random();
       chispas.push({
         s: q < .1 ? S.copoA : q < .17 ? S.copoB : q < .52 ? S.estrella : S.polvo,
         t: q < .17 ? azar(12, 26) : q < .52 ? azar(10, 26) : azar(5, 14),
-        x: ox + azar(-.2, .2) * R.w, y: oy + azar(-10, 14), vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
+        x: R.ex + x + azar(-.2, .2) * R.w, y: y + azar(-10, 14), vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
         r: azar(0, TAU), vr: azar(-2.5, 2.5), vida: 0, dura: azar(1.8, 4.6), f: azar(0, TAU)
       });
     }
+  }
+  // Dos estelas de luz que suben en espiral alrededor de la tarjeta
+  var estela = { p: 0, antes: 0 };
+  function espiral(x, base, alto, radio) {
+    for (var q = estela.antes; q < estela.p; q += .006) {
+      for (var b = 0; b < 2; b++) {
+        var a = q * TAU * 2.1 + b * Math.PI, z = Math.sin(a), delante = z > -.15;
+        chispas.push({
+          s: Math.random() < .3 ? S.estrella : S.polvo, t: azar(5, 13) * (delante ? 1.25 : .7),
+          x: R.ex + x + Math.cos(a) * radio * (1 - q * .25) + azar(-4, 4), y: base - alto * q + z * radio * .2 + azar(-4, 4),
+          vx: azar(-8, 8), vy: azar(-14, 6), r: azar(0, TAU), vr: azar(-2, 2), vida: 0, dura: azar(.7, 1.7), f: azar(0, TAU)
+        });
+      }
+    }
+    estela.antes = q;
   }
   function volar(T, dt) {
     var g = frente.g, roce = Math.exp(-2.1 * dt);
@@ -175,10 +190,22 @@
     if (abierto) return;
     medir(); abierto = true; boton.disabled = true; boton.style.animation = 'none';
     espera.kill(); gsap.set('#reflejo', { autoAlpha: 0 });
-    var esc = .37 * R.w / R.W, alto = R.H * esc;
-    var x0 = px(420) - R.W / 2, y0 = py(360), y1 = Math.max(py(268) - alto, R.H * .035);
+    // De la caja sale una tarjeta compacta: la parte de la tarjeta que va del logo al subtítulo
+    var alto = Math.min(R.H, Math.round($('cabecera').offsetTop + $('cabecera').parentNode.offsetTop + $('cabecera').offsetHeight + R.W * .085));
+    var corte = R.H - alto, dos = [dorso, tarjeta];
+    var esc = .5 * R.w / R.W, h = alto * esc, cx = px(420), grande = Math.min(.84, R.H * .8 / alto);
+    var dentro = py(356) + h / 2, fuera = Math.max(py(262) - h / 2, h / 2 + R.H * .03), centro = R.H * .47;
+    var aY = function (c) { return c - alto / 2; };
+    var resto = tarjeta.querySelectorAll('li, .cierre');
 
-    gsap.set(tarjeta, { transformOrigin: '50% 0%', transformPerspective: 1100, x: x0, y: y0, scale: esc, rotationY: -26, borderRadius: 46, boxShadow: '0 0 0 3px #d9a052, 0 40px 120px rgba(70,34,6,.55)' });
+    dorso.style.height = alto + 'px';
+    gsap.set(dos, { transformOrigin: '50% ' + alto / 2 + 'px', transformPerspective: 1400, x: cx - R.W / 2, y: aY(dentro), scale: esc });
+    gsap.set(dorso, { rotationY: -20, rotation: -5 });
+    var hoja = { corte: corte, radio: 34 };
+    var recortar = function () { tarjeta.style.clipPath = 'inset(0 0 ' + hoja.corte + 'px 0 round ' + hoja.radio + 'px)'; };
+    recortar();
+    gsap.set('#marco', { opacity: 1, height: alto });
+    gsap.set(resto, { opacity: 0, y: 18 });
 
     gsap.timeline({ onComplete: terminar })
       // la sala se atenúa y la luz empieza a escaparse por la rendija
@@ -193,29 +220,46 @@
       .addLabel('zas', 1.35)
       // la tapa sale volando con el lazo puesto
       .set('.brillo-interior', { opacity: 1 }, 'zas')
-      .call(estallar, [Math.round(70 * area) + 40, 1], 'zas')
+      .call(estallar, [Math.round(70 * area) + 40, 1, cx, py(230)], 'zas')
       .to(par, { scaleX: 1, scaleY: 1, duration: .5, ease: 'elastic.out(1,.45)' }, 'zas')
       .to(tapa, { y: -(R.y + R.h * 1.15), duration: 1.25, ease: 'power2.out' }, 'zas')
       .to(tapa, { x: R.W * .2, rotation: 24, duration: 1.25, ease: 'sine.in' }, 'zas')
       .to('.rendija', { opacity: 0, duration: .1 }, 'zas')
       .fromTo(rayos, { opacity: 0, scale: .25, rotation: -14 }, { opacity: 1, scale: 1, duration: .7, ease: 'power3.out' }, 'zas')
-      .to(rayos, { rotation: 22, duration: 3.4, ease: 'none' }, 'zas')
-      // la tarjeta sube de dentro de la caja
-      .set(tarjeta, { visibility: 'visible' }, 'zas+=.45')
-      .to(tarjeta, { y: y1, duration: 1.5, ease: 'power2.out' }, 'zas+=.45')
-      .to(tarjeta, { rotationY: 0, duration: 1.7, ease: 'power1.inOut' }, 'zas+=.45')
-      .call(estallar, [Math.round(26 * area), .7], 'zas+=1')
-      .addLabel('acerca', 'zas+=2.15')
-      // y se acerca hasta llenar la pantalla
+      .to(rayos, { rotation: 48, duration: 7, ease: 'none' }, 'zas')
+      // la tarjeta sube cerrada y sellada, envuelta en una espiral de luz
+      .set(dorso, { visibility: 'visible' }, 'zas+=.4')
+      .to(dorso, { y: aY(fuera), duration: 1.6, ease: 'power2.out' }, 'zas+=.4')
+      .to(dorso, { rotationY: 10, rotation: 2, duration: 1.6, ease: 'sine.inOut' }, 'zas+=.4')
+      .to(estela, { p: 1, duration: 1.7, ease: 'power1.out', onUpdate: function () { espiral(cx, py(250), py(250) - fuera + h * .75, R.w * .36); } }, 'zas+=.35')
+      .fromTo('.brillo-dorso', { xPercent: -130, x: 0 }, { xPercent: 130, duration: 1.1, ease: 'power1.inOut' }, 'zas+=1.3')
+      // se acerca al centro mientras la caja se retira
+      .addLabel('acerca', 'zas+=2')
       .call(function () { fx.style.clipPath = 'none'; }, null, 'acerca')
-      .to(tarjeta, { x: 0, y: 0, scale: 1, borderRadius: 0, duration: 1.15, ease: 'power3.inOut' }, 'acerca')
-      .to(tarjeta, { boxShadow: '0 0 0 0px rgba(217,160,82,0), 0 0px 0px rgba(70,34,6,0)', duration: .5 }, 'acerca+=.75')
-      .to(caja, { y: 60, scale: .9, autoAlpha: 0, duration: .7, ease: 'power2.in' }, 'acerca+=.1')
-      .to('.ambiente', { opacity: 1, duration: .9 }, 'acerca+=.2')
-      .to(rayos, { opacity: 0, duration: .7 }, 'acerca+=.3')
-      .call(estallar, [Math.round(30 * area), .85], 'acerca+=.55')
-      .fromTo('#destello', { xPercent: -130, x: 0 }, { xPercent: 130, duration: 1.3, ease: 'power1.inOut' }, 'acerca+=.95')
-      .set(tarjeta, { clearProps: 'transform,borderRadius,boxShadow,willChange' });
+      .to(dorso, { x: 0, y: aY(centro), scale: grande * .94, rotationY: 0, rotation: 0, duration: .95, ease: 'power2.inOut' }, 'acerca')
+      .to(caja, { y: 70, scale: .88, autoAlpha: 0, duration: .55, ease: 'power2.in' }, 'acerca+=.05')
+      .to(rayos, { top: centro, left: '50%', duration: .8, ease: 'power2.inOut' }, 'acerca+=.05')
+      .call(function () { luz.style.clipPath = 'none'; }, null, 'acerca+=.4')
+      // gira y descubre el regalo
+      .addLabel('gira', 'acerca+=1.05')
+      .to(dorso, { rotationY: 90, scale: grande, duration: .42, ease: 'power2.in' }, 'gira')
+      .set(dorso, { visibility: 'hidden' }, 'gira+=.42')
+      .set(tarjeta, { visibility: 'visible', x: 0, y: aY(centro), scale: grande, rotationY: -90 }, 'gira+=.42')
+      .call(estallar, [Math.round(60 * area) + 20, .8, R.W / 2, centro, true], 'gira+=.42')
+      .to(tarjeta, { rotationY: 0, duration: .95, ease: 'back.out(1.5)' }, 'gira+=.42')
+      .fromTo(rayos, { scale: 1 }, { scale: 1.3, duration: .5, ease: 'power2.out', yoyo: true, repeat: 1, immediateRender: false }, 'gira+=.35')
+      .fromTo('#destello', { xPercent: -130, x: 0 }, { xPercent: 130, duration: 1.2, ease: 'power1.inOut' }, 'gira+=.9')
+      // y se despliega hasta llenar la pantalla
+      .addLabel('abre', 'gira+=2')
+      .to(tarjeta, { y: 0, scale: 1, duration: 1.1, ease: 'power3.inOut' }, 'abre')
+      .to(hoja, { corte: 0, radio: 0, duration: 1.1, ease: 'power3.inOut', onUpdate: recortar }, 'abre')
+      .to('#marco', { height: R.H, borderRadius: 0, duration: 1.1, ease: 'power3.inOut' }, 'abre')
+      .to('#marco', { opacity: 0, duration: .4 }, 'abre+=.75')
+      .to('.ambiente', { opacity: 1, duration: .9 }, 'abre+=.2')
+      .to(rayos, { opacity: 0, duration: .7 }, 'abre+=.2')
+      .to(resto, { opacity: 1, y: 0, duration: .6, ease: 'power2.out', stagger: .09 }, 'abre+=.6')
+      .call(estallar, [Math.round(26 * area), .8, R.W / 2, R.H * .5], 'abre+=.5')
+      .set(tarjeta, { clearProps: 'transform,transformOrigin,clipPath,willChange' });
   }
   boton.addEventListener('click', abrir);
   caja.addEventListener('click', abrir);

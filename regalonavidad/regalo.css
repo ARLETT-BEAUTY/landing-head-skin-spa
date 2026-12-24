@@ -108,6 +108,26 @@ h2 { font: 600 10.4cqw/1 Cormorant, Georgia, serif; text-transform: uppercase; l
 .cierre { font: italic 500 4.55cqw/1.2 Newsreader, Georgia, serif; }
 .destello { position: absolute; inset: 0; transform: translateX(-130%); background: linear-gradient(105deg, transparent 32%, rgba(255, 250, 235, .85) 50%, transparent 68%); pointer-events: none; }
 
+/* Dorso: la tarjeta sale de la caja cerrada, con cinta y sello */
+.dorso {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100cqw; visibility: hidden; overflow: hidden; border-radius: 34px;
+  background: url(img/fondo-medio.webp) center / cover #fbf1e6; border: 5px solid #dca658; will-change: transform;
+}
+.dorso::before { content: ''; position: absolute; inset: 3.4cqw; border: 2px solid #d9a761; border-radius: 20px; }
+.cinta { position: absolute; left: 0; right: 0; top: 50%; height: 15cqw; margin-top: -7.5cqw; background: linear-gradient(90deg, #d0924c, #eec38a 18%, #fae3c1 34%, #e4b377 52%, #cf9049 68%, #f0c991 86%, #d39a56); box-shadow: 0 5px 16px rgba(110, 60, 16, .38); }
+.cinta::before { content: ''; position: absolute; inset: 5px 0; border: dashed rgba(255, 246, 226, .95); border-width: 2px 0; }
+.cinta.vertical { left: 50%; right: auto; top: 0; bottom: 0; width: 15cqw; height: auto; margin: 0 0 0 -7.5cqw; background: linear-gradient(180deg, #d69c58, #f3cf9b 22%, #d99f5b 46%, #cf9049 58%, #f6d8ab 80%, #d39a56); }
+.cinta.vertical::before { inset: 0 5px; border-width: 0 2px; }
+.sello {
+  position: absolute; left: 50%; top: 50%; width: 47cqw; height: 47cqw; margin: -23.5cqw 0 0 -23.5cqw; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 38% 30%, #fffdf9, #f9ebdb 75%); border: 4px solid #d39a4c;
+  box-shadow: 0 0 0 7px #fbf1e6, 0 0 0 9px #dca658, 0 12px 30px 6px rgba(104, 56, 14, .45);
+}
+.sello img { width: 58%; height: auto; }
+.brillo-dorso { position: absolute; inset: 0; transform: translateX(-130%); background: linear-gradient(105deg, transparent 34%, rgba(255, 252, 238, .85) 50%, transparent 66%); }
+.marco { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 5px solid #dca658; border-radius: 34px; opacity: 0; pointer-events: none; }
+
 /* Formato cartel (tableta, escritorio): los cuatro iconos en fila, como en el diseño */
 @container (min-aspect-ratio: 66/100) {
   .portada { padding-top: 21cqw; padding-bottom: 8cqw; }

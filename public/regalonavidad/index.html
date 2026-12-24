@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/regalonavidad/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/regalonavidad/regalo.css">
+<link rel="stylesheet" href="/regalonavidad/regalo.css?v=2">
 <noscript><style>.tarjeta{visibility:visible!important;transform:none!important}.fx{clip-path:none!important}.tapa,.abrir{display:none}</style></noscript>
 </head>
 <body>
@@ -44,7 +44,13 @@
       <svg class="rendija" viewBox="0 0 840 645"><path d="M70 272 312 439Q321 444 331 438L768 301"/></svg>
     </div>
     <p class="deseo">Deseo que te guste.</p>
-    <button class="abrir" id="abrir" type="button"><span>Abre tu regalo</span></button>
+    <button class="abrir" id="abrir" type="button">
+      <svg viewBox="0 0 26 26" fill="none" stroke="#f0c47c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 13v11h18V13M13 13v11"/>
+        <g class="tapita"><path d="M2.2 8.4h21.6V13H2.2zM13 8.4V13M13 8.2C10.500 8.200 6.600 7.300 6.600 4.500 6.600 1.100 11.900 1.500 13 8.200ZM13 8.200c2.500 0 6.400-.9 6.400-3.700 0-3.400-5.300-3-6.400 3.700Z"/></g>
+      </svg>
+      <span>Abre tu regalo</span><i class="brillo" aria-hidden="true"></i>
+    </button>
   </section>
 
   <div class="fx" id="luz" aria-hidden="true"><div class="rayos" id="rayos"></div></div>
@@ -87,6 +93,6 @@
   </defs>
 </svg>
 <script src="/regalonavidad/gsap.min.js"></script>
-<script src="/regalonavidad/regalo.js"></script>
+<script src="/regalonavidad/regalo.js?v=2"></script>
 </body>
 </html>

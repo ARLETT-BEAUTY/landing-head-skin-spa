@@ -173,7 +173,7 @@
   /* ---------- Apertura ---------- */
   function abrir() {
     if (abierto) return;
-    medir(); abierto = true; boton.disabled = true;
+    medir(); abierto = true; boton.disabled = true; boton.style.animation = 'none';
     espera.kill(); gsap.set('#reflejo', { autoAlpha: 0 });
     var esc = .37 * R.w / R.W, alto = R.H * esc;
     var x0 = px(420) - R.W / 2, y0 = py(360), y1 = Math.max(py(268) - alto, R.H * .035);

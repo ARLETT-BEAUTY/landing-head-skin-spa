@@ -49,21 +49,34 @@ h1 { font: 500 9.1cqw/1.1 Newsreader, Georgia, serif; letter-spacing: -.02em; wh
 }
 .rendija { position: absolute; inset: 0; overflow: visible; opacity: 0; filter: drop-shadow(0 0 5px #ffc65e) drop-shadow(0 0 16px #ffb43c); }
 .rendija path { fill: none; stroke: #fff4cf; stroke-width: 12; stroke-linecap: round; }
-.deseo { font: italic 500 7cqw/1.15 Newsreader, Georgia, serif; }
+.deseo { font: italic 500 6.4cqw/1.15 Newsreader, Georgia, serif; }
 
-/* Botón: cinta de raso con el mismo pespunte que el lazo */
+/* Botón: raso caoba con pespunte dorado; lo único oscuro de la portada, para que mande */
 .abrir {
-  position: relative; border: 0; cursor: pointer; color: var(--cacao); border-radius: 999px; overflow: hidden;
-  padding: 0 clamp(34px, 9.5cqw, 58px); height: clamp(54px, 14.5cqw, 72px);
-  font: 500 clamp(20px, 5.6cqw, 29px)/1 Newsreader, Georgia, serif;
-  background: linear-gradient(100deg, #d99a55 0, #f0c890 22%, #fbe6c6 40%, #edc288 58%, #d99a55 80%, #e8b87c 100%);
-  box-shadow: 0 1px 0 #fff3df inset, 0 10px 24px -8px rgba(140, 82, 26, .6);
-  transition: transform .2s ease, box-shadow .2s ease;
+  position: relative; z-index: 1; border: 0; cursor: pointer; border-radius: 999px; color: #fff3dc;
+  width: min(84cqw, 460px); height: clamp(66px, 18.5cqw, 88px); flex: none;
+  display: flex; align-items: center; justify-content: center; gap: .5em;
+  font: 500 clamp(26px, 7.5cqw, 37px)/1 Newsreader, Georgia, serif; letter-spacing: -.01em;
+  background: linear-gradient(180deg, #8d2f17 0, #6a1d0c 48%, #4a1206 100%);
+  box-shadow: 0 0 0 2.5px #e3ae62, 0 2px 1px 2px rgba(255, 226, 170, .5) inset, 0 16px 32px -8px rgba(92, 32, 8, .65);
+  animation: latido 2.2s ease-in-out infinite;
 }
-.abrir::before { content: ''; position: absolute; inset: 5px; border: 1.5px dashed rgba(255, 247, 230, .95); border-radius: inherit; }
-.abrir:hover { transform: translateY(-2px); box-shadow: 0 1px 0 #fff3df inset, 0 15px 28px -8px rgba(140, 82, 26, .65); }
-.abrir:active { transform: scale(.97); }
-.abrir:focus-visible { outline: 3px solid var(--cacao); outline-offset: 4px; }
+.abrir::before { content: ''; position: absolute; inset: 6px; border: 1.5px dashed rgba(240, 196, 124, .75); border-radius: inherit; }
+/* Halo dorado que se expande, como una llamada */
+.abrir::after { content: ''; position: absolute; inset: -3px; z-index: -1; border-radius: inherit; border: 3px solid #e0a24a; animation: halo 2.2s ease-out infinite; }
+.abrir span { padding-bottom: .06em; }
+.abrir svg { width: 1.12em; height: auto; overflow: visible; }
+.abrir .tapita { transform-origin: 20% 40%; transform-box: view-box; animation: tapita 2.2s ease-in-out infinite; }
+.brillo { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.brillo::before { content: ''; position: absolute; top: -30%; bottom: -30%; left: 0; width: 24%; transform: translateX(-200%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255, 228, 170, .55), transparent); animation: barrido 4.4s ease-in-out infinite; }
+.abrir:hover { background: linear-gradient(180deg, #a03a1e 0, #7a2410 48%, #561608 100%); }
+.abrir:active { animation-play-state: paused; filter: brightness(1.15); }
+.abrir:focus-visible { outline: 3px solid var(--cacao); outline-offset: 6px; }
+@keyframes latido { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.035); } }
+@keyframes halo { 0%, 20% { transform: scale(1); opacity: 0; } 30% { opacity: .9; } 100% { transform: scale(1.12, 1.5); opacity: 0; } }
+@keyframes tapita { 0%, 25%, 70%, 100% { transform: none; } 40%, 52% { transform: translateY(-3px) rotate(-11deg); } }
+@keyframes barrido { 0%, 45% { transform: translateX(-200%) rotate(18deg); } 80%, 100% { transform: translateX(560%) rotate(18deg); } }
+@media (prefers-reduced-motion: reduce) { .abrir, .abrir *, .abrir::after, .brillo::before { animation: none; } .abrir::after { opacity: 0; } }
 
 /* ---------- Tapa y luz ---------- */
 .tapa { position: absolute; pointer-events: none; will-change: transform; }
@@ -100,8 +113,9 @@ h2 { font: 600 10.4cqw/1 Cormorant, Georgia, serif; text-transform: uppercase; l
   .portada { padding-top: 21cqw; padding-bottom: 8cqw; }
   h1 { font-size: 8.4cqw; }
   .filete { margin-top: 1.4cqw; }
-  .caja { width: min(84cqw, 58cqh); }
-  .deseo { font-size: 5.6cqw; }
+  .caja { width: min(84cqw, 56cqh); }
+  .deseo { font-size: 4.8cqw; }
+  .abrir { width: min(66cqw, 460px); height: clamp(58px, 11.5cqw, 88px); font-size: clamp(24px, 5.2cqw, 38px); }
   .contenido { padding-bottom: 16cqw; }
   h2 { font-size: 9.4cqw; }
   .contenido .filete { margin: 1.4cqw 0 2cqw; }
